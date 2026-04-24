@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Game Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Noto+Sans+Thai:wght@300;400;600&display=swap');
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#08090d;
+  --surface:#0f1015;
+  --surface2:#14151c;
+  --border:rgba(255,255,255,0.06);
+  --border2:rgba(255,255,255,0.12);
+  --text:#f0ead8;
+  --muted:#5a5650;
+  --gold:#f0c060;
+  --gold2:#c8902a;
+  --green:#4ade80;
+  --purple:#a78bfa;
+  --red:#f87171;
+}
+
+html,body{
+  width:100%;min-height:100vh;
+  font-family:'Noto Sans Thai',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  overflow-x:hidden;
+}
+
+/* BG */
+.bg-wrap{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bg-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:0.12;animation:orbFloat ease-in-out infinite}
+.orb1{width:600px;height:600px;background:#f0c060;top:-200px;left:-100px;animation-duration:14s}
+.orb2{width:500px;height:500px;background:#7c3aed;bottom:-150px;right:-100px;animation-duration:18s;animation-delay:-6s}
+.orb3{width:300px;height:300px;background:#0ea5e9;top:40%;left:40%;animation-duration:22s;animation-delay:-10s}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(30px,-20px) scale(1.05)}66%{transform:translate(-20px,30px) scale(0.95)}}
+.stars{position:absolute;inset:0}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle linear infinite}
+@keyframes twinkle{0%,100%{opacity:0.1}50%{opacity:0.7}}
+
+/* LAYOUT */
+.wrapper{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:3rem 1.5rem 4rem}
+
+/* HEADER */
+.header{text-align:center;margin-bottom:3.5rem}
+.header-eyebrow{font-family:'Cinzel',serif;font-size:11px;letter-spacing:6px;color:var(--gold2);text-transform:uppercase;margin-bottom:1rem;opacity:0.8}
+.header-title{
+  font-family:'Cinzel',serif;font-size:clamp(42px,7vw,80px);font-weight:900;letter-spacing:-2px;line-height:0.95;
+  background:linear-gradient(150deg,#ffe082 0%,#f0c060 35%,#c8902a 65%,#ffe082 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  filter:drop-shadow(0 0 40px rgba(240,192,96,0.2));
+}
+.header-sub{font-size:15px;color:var(--muted);margin-top:12px;letter-spacing:1px}
+.header-line{width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold2),transparent);margin:1.25rem auto 0}
+
+/* HOW TO */
+.howto{
+  width:100%;max-width:980px;background:var(--surface);border:0.5px solid var(--border);
+  border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;
+  display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;
+}
+.howto-icon{font-size:24px;flex-shrink:0}
+.howto-text{flex:1;min-width:200px}
+.howto-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;font-family:'Cinzel',serif;letter-spacing:1px}
+.howto-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.howto-steps{display:flex;gap:1rem;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.step-num{width:22px;height:22px;border-radius:50%;background:var(--surface2);border:0.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--gold);flex-shrink:0}
+
+/* GRID */
+.game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;width:100%;max-width:980px;margin-bottom:3rem}
+
+/* CARD */
+.game-card{
+  position:relative;background:var(--surface);border:0.5px solid var(--border);
+  border-radius:20px;overflow:hidden;cursor:pointer;
+  transition:transform 0.25s,box-shadow 0.25s,border-color 0.25s;
+  text-decoration:none;color:inherit;display:block;
+}
+.game-card:hover{transform:translateY(-6px) scale(1.01);border-color:var(--border2)}
+.game-card.snake:hover{box-shadow:0 20px 60px rgba(74,222,128,0.15)}
+.game-card.checkers:hover{box-shadow:0 20px 60px rgba(167,139,250,0.15)}
+.game-card.pakua:hover{box-shadow:0 20px 60px rgba(240,192,96,0.15)}
+
+.card-banner{position:relative;height:160px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.snake .card-banner{background:linear-gradient(135deg,#051a0e,#0a2e18,#071a10)}
+.checkers .card-banner{background:linear-gradient(135deg,#0e0a1f,#1a1035,#0e0a1f)}
+.pakua .card-banner{background:linear-gradient(135deg,#1a1000,#2a1a00,#1a1000)}
+
+.banner-glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:0.25;width:200px;height:200px;top:50%;left:50%;transform:translate(-50%,-50%)}
+.snake .banner-glow{background:#4ade80}
+.checkers .banner-glow{background:#a78bfa}
+.pakua .banner-glow{background:#f0c060}
+
+.card-icon{font-size:72px;position:relative;z-index:1;animation:iconFloat 3s ease-in-out infinite;filter:drop-shadow(0 4px 16px rgba(0,0,0,0.5))}
+.snake .card-icon{animation-delay:0s}
+.checkers .card-icon{animation-delay:-1s}
+.pakua .card-icon{animation-delay:-2s}
+@keyframes iconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.05)}}
+
+.card-badge{
+  position:absolute;top:12px;right:12px;z-index:2;
+  font-size:10px;font-family:'Cinzel',serif;letter-spacing:1px;
+  padding:3px 10px;border-radius:20px;font-weight:700;border:0.5px solid;
+}
+.snake .card-badge{background:rgba(74,222,128,0.1);color:#4ade80;border-color:rgba(74,222,128,0.3)}
+.checkers .card-badge{background:rgba(167,139,250,0.1);color:#a78bfa;border-color:rgba(167,139,250,0.3)}
+.pakua .card-badge{background:rgba(240,192,96,0.1);color:#f0c060;border-color:rgba(240,192,96,0.3)}
+
+.card-body{padding:1.25rem 1.5rem 1.5rem}
+.card-num{font-family:'Cinzel',serif;font-size:10px;letter-spacing:3px;color:var(--muted);margin-bottom:6px}
+.card-title{font-family:'Cinzel',serif;font-size:22px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.snake .card-title{color:#4ade80}
+.checkers .card-title{color:#a78bfa}
+.pakua .card-title{color:#f0c060}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:1.25rem}
+
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem}
+.tag{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,0.04);border:0.5px solid var(--border);color:var(--muted);letter-spacing:0.3px}
+
+.card-play{
+  width:100%;padding:11px;border:none;border-radius:10px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all 0.2s;letter-spacing:0.5px;
+  font-family:'Noto Sans Thai',sans-serif;
+}
+.snake .card-play{background:linear-gradient(135deg,#16a34a,#4ade80);color:#000}
+.checkers .card-play{background:linear-gradient(135deg,#5b21b6,#a78bfa);color:#fff}
+.pakua .card-play{background:linear-gradient(135deg,#c8902a,#f0c060);color:#000}
+.card-play:hover{opacity:0.88;transform:scale(1.02)}
+.card-play:active{transform:scale(0.97)}
+
+/* FILE NEEDED NOTICE */
+.file-notice{
+  position:absolute;bottom:0;left:0;right:0;
+  background:rgba(232,64,64,0.12);
+  border-top:0.5px solid rgba(232,64,64,0.2);
+  font-size:11px;color:#f87171;
+  padding:6px 14px;text-align:center;
+  display:none;
+}
+
+/* FOOTER */
+.footer{text-align:center;font-size:12px;color:var(--muted);letter-spacing:1px}
+.footer-line{width:40px;height:0.5px;background:var(--border2);margin:0 auto 1rem}
+.footer span{color:var(--gold2)}
+
+/* FILE STRUCTURE */
+.file-box{
+  width:100%;max-width:980px;
+  background:var(--surface);border:0.5px solid var(--border);
+  border-radius:14px;padding:1.25rem 1.75rem;margin-bottom:2rem;
+}
+.file-box-title{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--gold2);margin-bottom:1rem;text-transform:uppercase}
+.file-tree{font-family:'Courier New',monospace;font-size:13px;color:var(--muted);line-height:2}
+.file-tree .folder{color:var(--gold)}
+.file-tree .html{color:var(--green)}
+.file-tree .active{color:var(--text)}
+
+@media(max-width:600px){
+  .game-grid{grid-template-columns:1fr}
+  .header-title{font-size:44px}
+  .howto{flex-direction:column;gap:1rem}
+  .howto-steps{flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-wrap">
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+  <div class="stars" id="stars"></div>
+</div>
+
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-eyebrow">My Game Collection</div>
+    <div class="header-title">GAME HUB</div>
+    <div class="header-sub">เลือกเกมที่ต้องการเล่น · 3 เกม · เปิดได้เลยผ่าน browser</div>
+    <div class="header-line"></div>
+  </div>
+
+  <!-- HOW TO USE -->
+  <div class="howto">
+    <div class="howto-icon">📂</div>
+    <div class="howto-text">
+      <div class="howto-title">วิธีใช้งาน</div>
+      <div class="howto-desc">วางไฟล์ทั้งหมดไว้ในโฟลเดอร์เดียวกัน แล้วเปิด index.html ด้วย browser</div>
+    </div>
+    <div class="howto-steps">
+      <div class="step"><div class="step-num">1</div>วางไฟล์ 4 ไฟล์ในโฟลเดอร์เดียวกัน</div>
+      <div class="step"><div class="step-num">2</div>เปิด index.html ด้วย browser</div>
+      <div class="step"><div class="step-num">3</div>กดการ์ดเกมแล้วเล่นได้เลย!</div>
+    </div>
+  </div>
+
+  <!-- FILE STRUCTURE -->
+  <div class="file-box">
+    <div class="file-box-title">📁 โครงสร้างไฟล์</div>
+    <div class="file-tree">
+      <span class="folder">📁 games/</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="html">├── </span><span class="active">index.html</span> &nbsp;<span style="color:#5a5650;font-size:11px">← ไฟล์นี้ (หน้าเลือกเกม)</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="html">├── snake.html</span> &nbsp;<span style="color:#5a5650;font-size:11px">← เกมงู</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="html">├── checkers.html</span> &nbsp;<span style="color:#5a5650;font-size:11px">← หมากฮอส</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="html">└── pakua.html</span> &nbsp;<span style="color:#5a5650;font-size:11px">← ปากัว RPG</span>
+    </div>
+  </div>
+
+  <!-- GAME CARDS -->
+  <div class="game-grid">
+
+    <!-- SNAKE -->
+    <a class="game-card snake" href="snake.html">
+      <div class="card-banner">
+        <div class="banner-glow"></div>
+        <div class="card-icon">🐍</div>
+      </div>
+      <div class="card-badge">CLASSIC</div>
+      <div class="card-body">
+        <div class="card-num">01 —</div>
+        <div class="card-title">Snake</div>
+        <div class="card-desc">เก็บจุดสีฟ้าให้งูยาวขึ้นเรื่อยๆ อย่าชนกำแพงหรือตัวเอง เล่นง่ายแต่เสพติด!</div>
+        <div class="card-tags">
+          <span class="tag">🎮 Arcade</span>
+          <span class="tag">⌨️ Keyboard</span>
+          <span class="tag">🏆 Highscore</span>
+          <span class="tag">4 Speed</span>
+        </div>
+        <button class="card-play">
+          <span>▶</span> เล่นเลย
+        </button>
+      </div>
+    </a>
+
+    <!-- CHECKERS -->
+    <a class="game-card checkers" href="checkers.html">
+      <div class="card-banner">
+        <div class="banner-glow"></div>
+        <div class="card-icon">♟</div>
+      </div>
+      <div class="card-badge">STRATEGY</div>
+      <div class="card-body">
+        <div class="card-num">02 —</div>
+        <div class="card-title">หมากฮอส</div>
+        <div class="card-desc">กระดาน 8×8 หมากฮอสมาตรฐาน เล่นกับ AI หรือเพื่อนได้ มี AI 3 ระดับความยาก</div>
+        <div class="card-tags">
+          <span class="tag">🤖 vs AI</span>
+          <span class="tag">👥 2 ผู้เล่น</span>
+          <span class="tag">♛ King</span>
+          <span class="tag">3 ระดับ</span>
+        </div>
+        <button class="card-play">
+          <span>▶</span> เล่นเลย
+        </button>
+      </div>
+    </a>
+
+    <!-- PAKUA -->
+    <a class="game-card pakua" href="pakua.html">
+      <div class="card-banner">
+        <div class="banner-glow"></div>
+        <div class="card-icon">⚔️</div>
+      </div>
+      <div class="card-badge">ACTION RPG</div>
+      <div class="card-body">
+        <div class="card-num">03 —</div>
+        <div class="card-title">ปากัว</div>
+        <div class="card-desc">Action RPG แนวข้าง สู้มอนสเตอร์ เก็บเหรียญทอง เลเวลอัพ มีดาบ แดช และระบบ XP</div>
+        <div class="card-tags">
+          <span class="tag">⚔️ Action</span>
+          <span class="tag">📈 RPG</span>
+          <span class="tag">🐉 Monster</span>
+          <span class="tag">Platformer</span>
+        </div>
+        <button class="card-play">
+          <span>▶</span> เล่นเลย
+        </button>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-line"></div>
+    <div>สร้างด้วย <span>HTML · CSS · JavaScript</span> · ไม่ต้องติดตั้งอะไรเพิ่ม</div>
+  </div>
+
+</div>
+
+<script>
+// Stars
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<80;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+    c.appendChild(s);
+  }
+})();
+</script>
+</body>
+</html>

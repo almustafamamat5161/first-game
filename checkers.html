@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>หมากฮอส</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;
+  --surface:#141414;
+  --surface2:#1c1c1c;
+  --surface3:#242424;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.14);
+  --text:#f0f0f0;
+  --muted:#666;
+  --muted2:#444;
+  --white-piece:#e8e8e8;
+  --black-piece:#2a2a2a;
+  --cell-dark:#1a1a1a;
+  --cell-light:#2d2d2d;
+  --accent:#a78bfa;
+  --accent2:#7c3aed;
+  --green:#4ade80;
+  --red:#f87171;
+  --yellow:#fbbf24;
+  --highlight:rgba(167,139,250,0.25);
+  --move-dot:rgba(167,139,250,0.5);
+  --radius:10px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center}
+.page{display:none;width:100%;min-height:100vh;align-items:center;justify-content:center}
+.page.active{display:flex}
+
+/* ===== HOME ===== */
+.home-wrap{display:flex;flex-direction:column;align-items:center;gap:1.75rem;padding:2rem;max-width:420px;width:100%}
+.logo-icon{font-size:56px;line-height:1;margin-bottom:-0.5rem}
+.home-title{font-size:40px;font-weight:700;letter-spacing:-1.5px}
+.home-title span{color:var(--accent)}
+.home-sub{font-size:14px;color:var(--muted);text-align:center;line-height:1.6}
+.home-card{background:var(--surface);border:0.5px solid var(--border);border-radius:14px;padding:1.5rem;width:100%}
+.home-card h3{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:1rem}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-btn{padding:14px 10px;border-radius:10px;border:0.5px solid var(--border);background:var(--surface2);color:var(--text);cursor:pointer;transition:all 0.15s;text-align:center;font-size:13px;font-weight:500}
+.mode-btn .mode-icon{font-size:22px;display:block;margin-bottom:6px}
+.mode-btn:hover,.mode-btn.active{border-color:var(--accent);background:rgba(167,139,250,0.1);color:var(--accent)}
+.diff-row{display:flex;gap:6px;margin-top:1rem;padding-top:1rem;border-top:0.5px solid var(--border);align-items:center}
+.diff-row label{font-size:12px;color:var(--muted);white-space:nowrap}
+.diff-btns{display:flex;gap:5px;flex:1}
+.diff-btn{flex:1;padding:5px 4px;border-radius:6px;border:0.5px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.15s}
+.diff-btn.active{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+.diff-btn:hover:not(.active){border-color:var(--accent);color:var(--accent)}
+.btn-play{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:700;cursor:pointer;transition:opacity 0.15s,transform 0.1s;letter-spacing:0.3px}
+.btn-play:hover{opacity:0.88}
+.btn-play:active{transform:scale(0.97)}
+.rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rule-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);line-height:1.4}
+.rule-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:4px;flex-shrink:0}
+
+/* ===== GAME ===== */
+.game-outer{display:flex;flex-direction:column;align-items:center;gap:1rem;padding:1.25rem;width:100%}
+.topbar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px}
+.btn-back{padding:7px 14px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;transition:all 0.15s}
+.btn-back:hover{color:var(--text);border-color:var(--border2)}
+.btn-restart-top{padding:7px 14px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--muted);font-size:13px;cursor:pointer;transition:all 0.15s}
+.btn-restart-top:hover{color:var(--text);border-color:var(--border2)}
+
+/* Player panels */
+.players-row{display:flex;align-items:stretch;gap:10px;width:100%;max-width:520px}
+.player-panel{flex:1;background:var(--surface);border:0.5px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:10px;transition:all 0.2s;position:relative;overflow:hidden}
+.player-panel.active-turn{border-color:var(--accent);background:rgba(167,139,250,0.07)}
+.player-panel.active-turn::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.piece-swatch{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0}
+.piece-swatch.white{background:var(--white-piece);box-shadow:0 0 0 1px rgba(255,255,255,0.2)}
+.piece-swatch.black{background:#111;box-shadow:inset 0 1px 2px rgba(255,255,255,0.1)}
+.panel-info{flex:1;min-width:0}
+.panel-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-count{font-size:11px;color:var(--muted)}
+.turn-badge{font-size:10px;background:var(--accent);color:#fff;border-radius:4px;padding:2px 6px;font-weight:600;white-space:nowrap}
+
+/* Board */
+.board-wrap{position:relative}
+.board{display:grid;border-radius:10px;overflow:hidden;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+.cell{position:relative;cursor:default;transition:background 0.1s}
+.cell.dark{background:var(--cell-dark)}
+.cell.light{background:var(--cell-light)}
+.cell.highlight{background:rgba(167,139,250,0.18)!important}
+.cell.selected{background:rgba(167,139,250,0.28)!important}
+.cell.last-from{background:rgba(167,139,250,0.12)!important}
+.cell.last-to{background:rgba(167,139,250,0.2)!important}
+.cell.can-move{cursor:pointer}
+.cell.can-move:hover.dark{background:#222}
+.cell.can-move:hover.light{background:#363636}
+.move-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--move-dot);pointer-events:none}
+.piece{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;display:flex;align-items:center;justify-content:center;font-size:0;user-select:none}
+.piece.white-p{background:radial-gradient(circle at 35% 35%,#fff,#c8c8c8);box-shadow:0 2px 6px rgba(0,0,0,0.5),inset 0 1px 1px rgba(255,255,255,0.8)}
+.piece.black-p{background:radial-gradient(circle at 35% 35%,#555,#111);box-shadow:0 2px 6px rgba(0,0,0,0.8),inset 0 1px 1px rgba(255,255,255,0.15)}
+.piece.king::after{content:'♛';position:absolute;font-size:inherit;color:var(--yellow);text-shadow:0 1px 2px rgba(0,0,0,0.8)}
+.piece.selected-p{transform:translate(-50%,-55%) scale(1.1);box-shadow:0 6px 16px rgba(0,0,0,0.6),0 0 0 3px var(--accent)}
+.piece:hover{transform:translate(-50%,-53%) scale(1.05)}
+.piece.selected-p:hover{transform:translate(-50%,-55%) scale(1.1)}
+
+/* Status bar */
+.status-bar{width:100%;max-width:520px;background:var(--surface);border:0.5px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px;color:var(--muted);text-align:center;min-height:36px;display:flex;align-items:center;justify-content:center}
+.status-bar span{color:var(--text);font-weight:500}
+
+/* Game over overlay */
+.gameover-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.gameover-overlay.show{opacity:1;pointer-events:all}
+.gameover-card{background:var(--surface);border:0.5px solid var(--border2);border-radius:16px;padding:2.5rem 2rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:320px;width:90%}
+.gameover-icon{font-size:52px}
+.gameover-title{font-size:26px;font-weight:700}
+.gameover-sub{font-size:14px;color:var(--muted)}
+.gameover-btns{display:flex;gap:8px;width:100%}
+.btn-again{flex:1;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;transition:opacity 0.15s}
+.btn-again:hover{opacity:0.85}
+.btn-gomenu{flex:1;padding:11px;background:transparent;color:var(--muted);border:0.5px solid var(--border);border-radius:8px;font-size:14px;cursor:pointer;transition:all 0.15s}
+.btn-gomenu:hover{color:var(--text);border-color:var(--border2)}
+
+/* AI thinking */
+.ai-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--accent);background:rgba(167,139,250,0.1);border:0.5px solid rgba(167,139,250,0.2);border-radius:20px;padding:3px 10px}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 0.8s infinite alternate}
+@keyframes pulse{from{opacity:0.3}to{opacity:1}}
+
+@media(max-width:540px){
+  .home-title{font-size:32px}
+  .players-row{flex-direction:column;gap:6px}
+  .player-panel{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HOME ===== -->
+<div id="page-home" class="page active">
+  <div class="home-wrap">
+    <div style="text-align:center">
+      <div class="logo-icon">♟</div>
+      <div class="home-title">หมาก<span>ฮอส</span></div>
+      <p class="home-sub" style="margin-top:8px">กระดาน 8×8 · กฎมาตรฐาน<br>กินหมากได้หลายตัวในเทิร์นเดียว</p>
+    </div>
+
+    <div class="home-card">
+      <h3>โหมดเกม</h3>
+      <div class="mode-grid">
+        <button class="mode-btn active" id="mode-ai" onclick="selectMode('ai')">
+          <span class="mode-icon">🤖</span>เล่นกับ AI
+        </button>
+        <button class="mode-btn" id="mode-2p" onclick="selectMode('2p')">
+          <span class="mode-icon">👥</span>สองคน
+        </button>
+      </div>
+      <div class="diff-row" id="diff-row">
+        <label>ระดับ AI:</label>
+        <div class="diff-btns">
+          <button class="diff-btn" onclick="selectDiff('easy')">ง่าย</button>
+          <button class="diff-btn active" onclick="selectDiff('medium')">กลาง</button>
+          <button class="diff-btn" onclick="selectDiff('hard')">ยาก</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-card">
+      <h3>กฎเกม</h3>
+      <div class="rules-grid">
+        <div class="rule-item"><div class="rule-dot"></div><div>เดินเฉียง 1 ช่อง</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>กินหมากข้ามเฉียง</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>กินได้หลายตัวต่อเนื่อง</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>ถึงแดนหลัง → เป็น King ♛</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>King เดิน/กินได้ทุกทิศ</div></div>
+        <div class="rule-item"><div class="rule-dot"></div><div>หมดหมาก/เดินไม่ได้ = แพ้</div></div>
+      </div>
+    </div>
+
+    <button class="btn-play" onclick="startGame()">▶ เริ่มเกม</button>
+  </div>
+</div>
+
+<!-- ===== GAME ===== -->
+<div id="page-game" class="page">
+  <div class="game-outer">
+    <div class="topbar">
+      <button class="btn-back" onclick="goHome()">← เมนู</button>
+      <button class="btn-restart-top" onclick="restartGame()">↺ เริ่มใหม่</button>
+    </div>
+    <div class="players-row">
+      <div class="player-panel" id="panel-white">
+        <div class="piece-swatch white"></div>
+        <div class="panel-info">
+          <div class="panel-name" id="name-white">ขาว</div>
+          <div class="panel-count">หมาก: <span id="count-white">12</span></div>
+        </div>
+        <div class="turn-badge" id="badge-white" style="display:none">ตาคุณ</div>
+      </div>
+      <div class="player-panel" id="panel-black">
+        <div class="piece-swatch black"></div>
+        <div class="panel-info">
+          <div class="panel-name" id="name-black">ดำ</div>
+          <div class="panel-count">หมาก: <span id="count-black">12</span></div>
+        </div>
+        <div class="turn-badge" id="badge-black" style="display:none">ตาคุณ</div>
+      </div>
+    </div>
+    <div class="board-wrap">
+      <div class="board" id="board"></div>
+    </div>
+    <div class="status-bar" id="status-bar">กำลังโหลด...</div>
+  </div>
+</div>
+
+<!-- Game Over Overlay -->
+<div class="gameover-overlay" id="gameover-overlay">
+  <div class="gameover-card">
+    <div class="gameover-icon" id="go-icon">🏆</div>
+    <div class="gameover-title" id="go-title">ชนะ!</div>
+    <div class="gameover-sub" id="go-sub"></div>
+    <div class="gameover-btns">
+      <button class="btn-again" onclick="restartGame()">เล่นอีกรอบ</button>
+      <button class="btn-gomenu" onclick="goHome()">เมนู</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===========================
+//  CONFIG
+// ===========================
+const BOARD_SIZE = 8;
+let gameMode = 'ai';   // 'ai' | '2p'
+let aiDiff   = 'medium';
+let cellPx   = 56;
+
+// Pieces: 0=empty, 1=white, 2=black, 3=white king, 4=black king
+// White starts at bottom (rows 5-7), Black at top (rows 0-2)
+let board, currentTurn, selected, validMoves, mustCapture, aiThinking, lastMove;
+
+// ===========================
+//  HOME
+// ===========================
+function selectMode(m){
+  gameMode = m;
+  document.getElementById('mode-ai').classList.toggle('active', m==='ai');
+  document.getElementById('mode-2p').classList.toggle('active', m==='2p');
+  document.getElementById('diff-row').style.display = m==='ai' ? 'flex' : 'none';
+}
+function selectDiff(d){
+  aiDiff = d;
+  document.querySelectorAll('.diff-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+function startGame(){ showPage('game'); initGame(); }
+function goHome(){ showPage('home'); document.getElementById('gameover-overlay').classList.remove('show'); }
+function showPage(n){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById('page-'+n).classList.add('active'); }
+
+// ===========================
+//  INIT
+// ===========================
+function initGame(){
+  board = Array.from({length:8},()=>Array(8).fill(0));
+  // Black pieces top
+  for(let r=0;r<3;r++) for(let c=0;c<8;c++) if((r+c)%2===1) board[r][c]=2;
+  // White pieces bottom
+  for(let r=5;r<8;r++) for(let c=0;c<8;c++) if((r+c)%2===1) board[r][c]=1;
+  currentTurn = 1; // white goes first
+  selected = null; validMoves = []; mustCapture = false; aiThinking = false; lastMove = null;
+  document.getElementById('gameover-overlay').classList.remove('show');
+
+  // Names
+  document.getElementById('name-white').textContent = gameMode==='ai' ? '👤 คุณ' : '👤 ผู้เล่น 1';
+  document.getElementById('name-black').textContent = gameMode==='ai' ? '🤖 AI' : '👤 ผู้เล่น 2';
+
+  // Responsive cell size
+  const avail = Math.min(window.innerWidth - 40, 520);
+  cellPx = Math.floor(avail / BOARD_SIZE);
+  cellPx = Math.max(44, Math.min(64, cellPx));
+
+  buildBoard();
+  updateUI();
+}
+
+function restartGame(){ document.getElementById('gameover-overlay').classList.remove('show'); initGame(); }
+
+// ===========================
+//  BUILD DOM BOARD
+// ===========================
+function buildBoard(){
+  const bd = document.getElementById('board');
+  bd.style.gridTemplateColumns = `repeat(${BOARD_SIZE},${cellPx}px)`;
+  bd.style.width = `${cellPx*BOARD_SIZE}px`;
+  bd.innerHTML = '';
+  for(let r=0;r<BOARD_SIZE;r++){
+    for(let c=0;c<BOARD_SIZE;c++){
+      const cell = document.createElement('div');
+      cell.className = 'cell ' + ((r+c)%2===0?'light':'dark');
+      cell.style.width = cell.style.height = cellPx+'px';
+      cell.dataset.r = r; cell.dataset.c = c;
+      cell.addEventListener('click', onCellClick);
+      bd.appendChild(cell);
+    }
+  }
+  renderBoard();
+}
+
+// ===========================
+//  RENDER
+// ===========================
+function renderBoard(){
+  const bd = document.getElementById('board');
+  const cells = bd.querySelectorAll('.cell');
+  cells.forEach(cell=>{
+    const r=+cell.dataset.r, c=+cell.dataset.c;
+    // Clear
+    cell.className = 'cell ' + ((r+c)%2===0?'light':'dark');
+    // Last move highlight
+    if(lastMove){
+      if(lastMove.from[0]===r&&lastMove.from[1]===c) cell.classList.add('last-from');
+      if(lastMove.to[0]===r&&lastMove.to[1]===c) cell.classList.add('last-to');
+    }
+    // Selected
+    if(selected&&selected[0]===r&&selected[1]===c) cell.classList.add('selected');
+    // Move dots
+    cell.innerHTML='';
+    if(validMoves.some(m=>m.to[0]===r&&m.to[1]===c)){
+      cell.classList.add('highlight');
+      const dot = document.createElement('div');
+      dot.className='move-dot';
+      const dotSize = board[r][c]?cellPx*0.85:cellPx*0.28;
+      dot.style.cssText=`width:${dotSize}px;height:${dotSize}px;border-radius:50%;` +
+        (board[r][c]?`border:3px solid var(--accent);background:transparent`:
+                     `background:var(--move-dot)`);
+      cell.appendChild(dot);
+    }
+    // Piece
+    const p = board[r][c];
+    if(p){
+      const piece = document.createElement('div');
+      const isWhite = p===1||p===3;
+      const isKing = p===3||p===4;
+      piece.className='piece '+(isWhite?'white-p':'black-p')+(isKing?' king':'');
+      if(selected&&selected[0]===r&&selected[1]===c) piece.classList.add('selected-p');
+      const sz = Math.round(cellPx*0.72);
+      piece.style.cssText=`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*0.5)}px`;
+      // Clickable if it's current player's piece (and not AI turn)
+      const isMyPiece = isWhite?(currentTurn===1):(currentTurn===2);
+      const isAITurn  = gameMode==='ai'&&currentTurn===2;
+      if(isMyPiece&&!isAITurn&&!aiThinking) piece.classList.add('can-move');
+      cell.appendChild(piece);
+    }
+  });
+}
+
+// ===========================
+//  CLICK HANDLER
+// ===========================
+function onCellClick(e){
+  if(aiThinking) return;
+  if(gameMode==='ai'&&currentTurn===2) return;
+  const r=+this.dataset.r, c=+this.dataset.c;
+  const p=board[r][c];
+  const isMyPiece = currentTurn===1?(p===1||p===3):(p===2||p===4);
+
+  // If clicking a valid move destination
+  if(selected){
+    const mv = validMoves.find(m=>m.to[0]===r&&m.to[1]===c);
+    if(mv){ executeMove(mv); return; }
+  }
+  // Select a piece
+  if(isMyPiece){
+    selected=[r,c];
+    validMoves = getMovesForPiece(r,c,mustCapture);
+    renderBoard();
+    return;
+  }
+  // Deselect
+  selected=null; validMoves=[];
+  renderBoard();
+}
+
+// ===========================
+//  MOVE LOGIC
+// ===========================
+function executeMove(mv){
+  lastMove={from:mv.from,to:mv.to};
+  const [fr,fc]=mv.from, [tr,tc]=mv.to;
+  const piece=board[fr][fc];
+  board[tr][tc]=piece;
+  board[fr][fc]=0;
+  // Remove captured
+  if(mv.captured) mv.captured.forEach(([cr,cc])=>board[cr][cc]=0);
+  // King promotion
+  if(piece===1&&tr===0) board[tr][tc]=3;
+  if(piece===2&&tr===7) board[tr][tc]=4;
+  // Check multi-capture
+  if(mv.captured&&mv.captured.length){
+    const furtherCaptures = getCaptures(tr,tc);
+    if(furtherCaptures.length){
+      selected=[tr,tc];
+      validMoves=furtherCaptures;
+      mustCapture=true;
+      updateUI(); renderBoard();
+      return;
+    }
+  }
+  // End turn
+  selected=null; validMoves=[]; mustCapture=false;
+  currentTurn = currentTurn===1?2:1;
+  updateUI(); renderBoard();
+  checkGameOver();
+  if(gameMode==='ai'&&currentTurn===2&&!isGameOver()){
+    doAIMove();
+  }
+}
+
+// Get all moves for a piece (respecting mustCapture)
+function getMovesForPiece(r,c,forceCapture=false){
+  const captures=getCaptures(r,c);
+  if(captures.length) return captures;
+  if(forceCapture) return [];
+  return getSimpleMoves(r,c);
+}
+
+function getSimpleMoves(r,c){
+  const p=board[r][c];
+  const dirs=getDirs(p);
+  const moves=[];
+  for(const [dr,dc] of dirs){
+    const nr=r+dr,nc=c+dc;
+    if(inBounds(nr,nc)&&board[nr][nc]===0)
+      moves.push({from:[r,c],to:[nr,nc],captured:[]});
+  }
+  return moves;
+}
+
+function getCaptures(r,c){
+  const p=board[r][c];
+  const dirs=getDirs(p);
+  const moves=[];
+  for(const [dr,dc] of dirs){
+    const mr=r+dr,mc=c+dc;
+    const lr=r+dr*2,lc=c+dc*2;
+    if(inBounds(lr,lc)&&board[lr][lc]===0&&isEnemy(p,board[mr][mc]))
+      moves.push({from:[r,c],to:[lr,lc],captured:[[mr,mc]]});
+  }
+  return moves;
+}
+
+function getDirs(p){
+  if(p===1) return [[-1,-1],[-1,1]];       // white moves up
+  if(p===2) return [[1,-1],[1,1]];          // black moves down
+  return [[-1,-1],[-1,1],[1,-1],[1,1]];     // kings all dirs
+}
+
+function isEnemy(p,target){
+  if(!target) return false;
+  const white=[1,3],black=[2,4];
+  if(white.includes(p)) return black.includes(target);
+  return white.includes(target);
+}
+
+function inBounds(r,c){ return r>=0&&r<8&&c>=0&&c<8; }
+
+// All moves for a player (with mandatory capture rule)
+function getAllMoves(turn){
+  const myPieces=[];
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=board[r][c];
+    if(turn===1&&(p===1||p===3)) myPieces.push([r,c]);
+    if(turn===2&&(p===2||p===4)) myPieces.push([r,c]);
+  }
+  // Check if any capture exists
+  let allCaptures=[];
+  for(const [r,c] of myPieces) allCaptures=[...allCaptures,...getCaptures(r,c)];
+  if(allCaptures.length) return allCaptures;
+  // Otherwise simple moves
+  let allSimple=[];
+  for(const [r,c] of myPieces) allSimple=[...allSimple,...getSimpleMoves(r,c)];
+  return allSimple;
+}
+
+// ===========================
+//  GAME OVER
+// ===========================
+function isGameOver(){
+  return getAllMoves(1).length===0||getAllMoves(2).length===0||
+    countPieces(1)===0||countPieces(2)===0;
+}
+
+function checkGameOver(){
+  const w=countPieces(1),b=countPieces(2);
+  const wMoves=getAllMoves(1).length,bMoves=getAllMoves(2).length;
+  let winner=null;
+  if(w===0||wMoves===0) winner=2;
+  else if(b===0||bMoves===0) winner=1;
+  if(winner===null) return;
+  setTimeout(()=>{
+    const isWhiteWin=winner===1;
+    document.getElementById('go-icon').textContent=isWhiteWin?'🏆':'💀';
+    let title,sub;
+    if(gameMode==='ai'){
+      if(isWhiteWin){ title='คุณชนะ!'; sub='เอาชนะ AI ได้แล้ว 🎉'; }
+      else{ title='AI ชนะ!'; sub='ลองใหม่อีกครั้งนะครับ'; }
+    } else {
+      title=(isWhiteWin?'ผู้เล่น 1':'ผู้เล่น 2')+' ชนะ!';
+      sub='ยินดีด้วย! 🎊';
+    }
+    document.getElementById('go-title').textContent=title;
+    document.getElementById('go-sub').textContent=sub;
+    document.getElementById('gameover-overlay').classList.add('show');
+  },400);
+}
+
+function countPieces(turn){
+  let n=0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=board[r][c];
+    if(turn===1&&(p===1||p===3)) n++;
+    if(turn===2&&(p===2||p===4)) n++;
+  }
+  return n;
+}
+
+// ===========================
+//  AI
+// ===========================
+function doAIMove(){
+  aiThinking=true;
+  updateUI();
+  const delay = {easy:600,medium:500,hard:300}[aiDiff]||500;
+  setTimeout(()=>{
+    const mv = getBestMove();
+    if(mv) executeMove(mv);
+    aiThinking=false;
+    updateUI(); renderBoard();
+  }, delay);
+}
+
+function getBestMove(){
+  const moves=getAllMoves(2);
+  if(!moves.length) return null;
+  if(aiDiff==='easy'){
+    // Random with slight capture preference
+    const captures=moves.filter(m=>m.captured&&m.captured.length);
+    const pool=captures.length&&Math.random()<0.7?captures:moves;
+    return pool[Math.floor(Math.random()*pool.length)];
+  }
+  const depth=aiDiff==='hard'?5:3;
+  let best=null,bestVal=-Infinity;
+  for(const mv of moves){
+    const b2=cloneBoard(board);
+    applyMoveToBoard(b2,mv);
+    const val=minimax(b2,depth-1,false,-Infinity,Infinity);
+    if(val>bestVal){ bestVal=val; best=mv; }
+  }
+  return best||moves[0];
+}
+
+function minimax(b,depth,isMax,alpha,beta){
+  const turn=isMax?2:1;
+  const moves=getAllMovesOnBoard(b,turn);
+  if(depth===0||moves.length===0) return evalBoard(b);
+  if(isMax){
+    let v=-Infinity;
+    for(const mv of moves){
+      const b2=cloneBoard(b);
+      applyMoveToBoard(b2,mv);
+      v=Math.max(v,minimax(b2,depth-1,false,alpha,beta));
+      alpha=Math.max(alpha,v);
+      if(beta<=alpha) break;
+    }
+    return v;
+  } else {
+    let v=Infinity;
+    for(const mv of moves){
+      const b2=cloneBoard(b);
+      applyMoveToBoard(b2,mv);
+      v=Math.min(v,minimax(b2,depth-1,true,alpha,beta));
+      beta=Math.min(beta,v);
+      if(beta<=alpha) break;
+    }
+    return v;
+  }
+}
+
+function evalBoard(b){
+  let score=0;
+  for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+    const p=b[r][c];
+    if(p===2) score+=3;
+    else if(p===4) score+=5;
+    else if(p===1) score-=3;
+    else if(p===3) score-=5;
+    // Positional bonus for black (AI)
+    if(p===2) score+=(r*0.1);
+    if(p===1) score-=((7-r)*0.1);
+  }
+  return score;
+}
+
+function cloneBoard(b){ return b.map(r=>[...r]); }
+
+function applyMoveToBoard(b,mv){
+  const [fr,fc]=mv.from,[tr,tc]=mv.to;
+  const p=b[fr][fc];
+  b[tr][tc]=p; b[fr][fc]=0;
+  if(mv.captured) mv.captured.forEach(([cr,cc])=>b[cr][cc]=0);
+  if(p===1&&tr===0) b[tr][tc]=3;
+  if(p===2&&tr===7) b[tr][tc]=4;
+}
+
+function getAllMovesOnBoard(b,turn){
+  const saved=board; board=b;
+  const moves=getAllMoves(turn);
+  board=saved; return moves;
+}
+
+// ===========================
+//  UPDATE UI
+// ===========================
+function updateUI(){
+  const w=countPieces(1),bk=countPieces(2);
+  document.getElementById('count-white').textContent=w;
+  document.getElementById('count-black').textContent=bk;
+
+  // Panel active
+  document.getElementById('panel-white').classList.toggle('active-turn',currentTurn===1&&!aiThinking);
+  document.getElementById('panel-black').classList.toggle('active-turn',currentTurn===2&&!aiThinking);
+
+  // Badges
+  const isAITurn=gameMode==='ai'&&currentTurn===2;
+  document.getElementById('badge-white').style.display=currentTurn===1?'block':'none';
+  document.getElementById('badge-black').style.display=currentTurn===2?'block':'none';
+  document.getElementById('badge-white').textContent=gameMode==='ai'?'ตาคุณ':'ตาคุณ';
+  if(isAITurn){
+    document.getElementById('badge-black').innerHTML=
+      `<span class="ai-badge"><span class="ai-dot"></span>กำลังคิด...</span>`;
+    document.getElementById('badge-black').style.display='block';
+  }
+
+  // Status
+  let status='';
+  if(aiThinking) status=`<span class="ai-badge"><span class="ai-dot"></span>AI กำลังคิด...</span>`;
+  else if(currentTurn===1) status=gameMode==='ai'?'ตาของ <span>คุณ</span> — เลือกหมากสีขาว':'ตาของ <span>ผู้เล่น 1</span>';
+  else status=gameMode==='ai'?'<span>AI</span> กำลังคิด...':'ตาของ <span>ผู้เล่น 2</span>';
+  if(mustCapture) status+=' — <span style="color:var(--red)">ต้องกินต่อ!</span>';
+  document.getElementById('status-bar').innerHTML=status;
+
+  renderBoard();
+}
+
+// ===========================
+//  INIT HOME
+// ===========================
+selectMode('ai');
+selectDiff('medium');
+</script>
+</body>
+</html>
